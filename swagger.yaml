@@ -1,0 +1,169 @@
+openapi: 3.0.3
+info:
+  title: Wemac Menu API
+  version: 1.0.0
+  description: API for managing categories and menu items
+
+servers:
+  - url: http://127.0.0.1:8000
+    description: Local Laravel server
+
+paths:
+  /api/categories:
+    get:
+      summary: List categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+
+    post:
+      summary: Create category
+      description: Create a new category with optional image upload
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Drinks
+                image:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  /api/categories/{id}:
+    get:
+      summary: Get single category
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Category details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+    put:
+      summary: Update category (JSON only)
+      description: Update category name only using JSON body
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Foodss
+      responses:
+        "200":
+          description: Category updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryResponse"
+
+    post:
+      summary: Update category with image (multipart + method spoofing)
+      description: Send `_method=PUT` when updating with image
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                _method:
+                  type: string
+                  example: PUT
+                name:
+                  type: string
+                  example: Foodss
+                image:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Category updated with image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryResponse"
+
+    delete:
+      summary: Delete category
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Category deleted
+
+components:
+  schemas:
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Drinks
+        image:
+          type: string
+          nullable: true
+          example: categories/example.png
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CategoryResponse:
+      type: object
+      properties:
+        updated:
+          type: object
+        category:
+          $ref: "#/components/schemas/Category"
